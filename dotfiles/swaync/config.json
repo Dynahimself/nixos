@@ -45,7 +45,7 @@
       "actions": [
         { "label": "󰖩", "command": "rofi-wifi &" },
         { "label": "󰂯", "command": "blueman-manager &" },
-        { "label": "󰖔", "command": "sh -c 'pkill -x hyprsunset && notify-send \"Night Light\" \"OFF\" || (nohup setsid hyprsunset -t 4200 >/dev/null 2>&1 </dev/null & notify-send \"Night Light\" \"ON (4200K)\"); pkill -RTMIN+9 waybar 2>/dev/null || true'" },
+        { "label": "󰖔", "command": "if pkill -x hyprsunset; then sleep 0.15; notify-send 'Night Light' 'OFF'; else if ! systemd-run --user --collect --quiet -- hyprsunset -t 4200 >/dev/null 2>&1; then nohup setsid hyprsunset -t 4200 >/dev/null 2>&1 </dev/null & fi; sleep 0.25; if pgrep -x hyprsunset >/dev/null; then notify-send 'Night Light' 'ON (4200K)'; else notify-send -u critical 'Night Light' 'Failed to start hyprsunset'; fi; fi; pkill -RTMIN+9 waybar 2>/dev/null || true" },
         { "label": "󰑴", "command": "study-mode &" },
         { "label": "󰊴", "command": "game-mode &" },
         { "label": "󰏘", "command": "theme-accent &" },
