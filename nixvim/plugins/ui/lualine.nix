@@ -82,12 +82,30 @@
                   if #clients == 0 then return "" end
                   local names = {}
                   for _, c in ipairs(clients) do
-                    if c.name ~= "null-ls" then table.insert(names, c.name) end
+                    if c.name ~= "null-ls" and c.name ~= "copilot" then table.insert(names, c.name) end
                   end
                   return " " .. table.concat(names, ",")
                 end
               '';
               color = { fg = "#b4befe"; };
+            }
+            {
+              __unkeyed-1.__raw = ''
+                function()
+                  local ok, client = pcall(require, "copilot.client")
+                  if not ok then return "" end
+                  return client.is_disabled() and " copilot:off" or ""
+                end
+              '';
+              color.__raw = ''
+                function()
+                  local ok, client = pcall(require, "copilot.client")
+                  if ok and client.is_disabled() then
+                    return { fg = "#f38ba8", gui = "bold" }
+                  end
+                  return { fg = "#a6e3a1" }
+                end
+              '';
             }
             {
               __unkeyed-1.__raw = ''

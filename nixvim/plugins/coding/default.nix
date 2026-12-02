@@ -3,6 +3,7 @@
 {
   imports = [
     ./blink-cmp.nix
+    ./copilot.nix
     ./luasnip.nix
     ./treesitter.nix
     ./mini.nix

@@ -1,7 +1,6 @@
 { hmPkgs, ... }:
 
 let
-  # Strip --daemon-mode flag passed by nvim 0.12
   roslynWrapper = hmPkgs.writeShellScriptBin "roslyn-language-server" ''
     args=()
     for a in "$@"; do

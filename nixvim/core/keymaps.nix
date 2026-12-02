@@ -232,6 +232,7 @@
     { mode = "n"; key = "<leader>wm"; action.__raw = "function() require('snacks').zen.zoom() end"; options.desc = "Zoom Window"; }
 
     # UI Toggles
+    { mode = "n"; key = "<leader>uc"; action.__raw = "function() local client, cmd = require('copilot.client'), require('copilot.command'); if client.is_disabled() then cmd.enable(); vim.notify('Copilot: ON', vim.log.levels.INFO) else cmd.disable(); vim.notify('Copilot: OFF (detached)', vim.log.levels.WARN) end end"; options.desc = "Toggle Copilot"; }
     { mode = "n"; key = "<leader>uf"; action.__raw = "function() vim.g.format_on_save = not (vim.g.format_on_save ~= false); vim.notify('Format on save: ' .. (vim.g.format_on_save and 'ON' or 'OFF')) end"; options.desc = "Toggle Format on Save"; }
     { mode = "n"; key = "<leader>uh"; action = "<cmd>Hardtime toggle<cr>"; options.desc = "Toggle Hardtime"; }
     { mode = "n"; key = "<leader>um"; action = "<cmd>MotionReport<cr>"; options.desc = "Motion Coach Report"; }

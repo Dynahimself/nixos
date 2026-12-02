@@ -1,7 +1,6 @@
 { hmPkgs, ... }:
 
 let
-  # Attach K&R braces after csharpier
   csBraceAttach = hmPkgs.writeShellScriptBin "cs-brace-attach" ''
     set -euo pipefail
     exec ${hmPkgs.clang-tools}/bin/clang-format \
@@ -11,7 +10,6 @@ let
 in
 {
   plugins = {
-    # Formatters (C# runs csharpier then clang-format K&R)
     conform-nvim = {
       enable = true;
       settings = {
@@ -36,8 +34,14 @@ in
           lua = [ "stylua" ];
           sh = [ "shfmt" ];
           bash = [ "shfmt" ];
-          cs = [ "csharpier-stdin" "clang-format-cs" ];
-          cshtml = [ "csharpier-stdin" "clang-format-cs" ];
+          cs = [
+            "csharpier-stdin"
+            "clang-format-cs"
+          ];
+          cshtml = [
+            "csharpier-stdin"
+            "clang-format-cs"
+          ];
           c = [ "clang-format" ];
           cpp = [ "clang-format" ];
           objc = [ "clang-format" ];
@@ -46,7 +50,11 @@ in
         formatters = {
           csharpier-stdin = {
             command = "${hmPkgs.csharpier}/bin/csharpier";
-            args = [ "format" "--stdin-path" "$FILENAME" ];
+            args = [
+              "format"
+              "--stdin-path"
+              "$FILENAME"
+            ];
           };
           clang-format-cs = {
             command = "${csBraceAttach}/bin/cs-brace-attach";
