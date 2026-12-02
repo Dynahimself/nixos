@@ -22,6 +22,8 @@
     extraGroups = [ "wheel" "docker" ];
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDU+0EUic8J/6x3rGQdbxoLPMSyL69NAylM7WAc7qJ6e dyna@raspberrypi"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF5/WYncWZUz6OBId/VZCkPy1WCGTHBvPs8k9/9wQQNm dyna@desktop"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII0LrfWebVY8dCa8PgoaP34cQOG6+M8bII6O+7TNmsKU dyna@laptop"
     ];
   };
   programs.zsh.enable = true;

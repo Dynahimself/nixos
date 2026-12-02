@@ -30,6 +30,15 @@
           cd "$HOME/cswip/Aoop" 2>/dev/null || cd "$HOME/neoCS" 2>/dev/null || echo "Homework dir not found"
         fi
       }
+
+      # Rebuild and automatically push closure to NAS binary cache
+      nr() {
+        nh os switch /etc/nixos "$@" && nas-cache-push --soft
+      }
+
+      nru() {
+        nh os switch --update /etc/nixos "$@" && nas-cache-push --soft
+      }
     '';
     shellAliases = {
       ls = "eza --icons --group-directories-first";
@@ -40,9 +49,7 @@
       lg = "lazygit";
       ld = "lazydocker";
       npush = "nas-cache-push";
-      nr = "nh os switch /etc/nixos";
       nrd = "nh os switch --dry /etc/nixos";
-      nru = "nh os switch --update /etc/nixos";
       hreload = "hyprctl reload";
       csh = "cshub";
       csa = "cshub agenda";

@@ -1,10 +1,31 @@
 #!/usr/bin/env bash
 set -euo pipefail
+
+SOFT=0
+if [[ "${1:-}" == "--soft" ]]; then
+  SOFT=1
+  shift
+fi
+
+NAS_HOST="100.97.162.110"
 TARGET="${1:-/run/current-system}"
-if ! ping -c1 -W2 100.97.162.110 >/dev/null 2>&1; then
-  echo "NAS (100.97.162.110) is unreachable." >&2
+REAL_TARGET="$(readlink -f "$TARGET")"
+HOST_NAME="$(hostname -s 2>/dev/null || hostname)"
+
+if ! ssh -o BatchMode=yes -o ConnectTimeout=3 "dyna@${NAS_HOST}" true >/dev/null 2>&1; then
+  if [[ "$SOFT" -eq 1 ]]; then
+    echo "NAS (${NAS_HOST}) unreachable — skipped cache push."
+    exit 0
+  fi
+  echo "NAS (${NAS_HOST}) is unreachable." >&2
   exit 1
 fi
-echo "Pushing $TARGET closure to NAS binary cache (100.97.162.110)..."
-nix copy --to ssh-ng://dyna@100.97.162.110 "$TARGET"
-echo "Done — closure is now served by http://100.97.162.110:5000"
+
+echo "Pushing ${REAL_TARGET} closure to NAS binary cache (${NAS_HOST})..."
+nix copy --to "ssh-ng://dyna@${NAS_HOST}" --no-check-sigs "$REAL_TARGET"
+
+# Pin per-host GC root so weekly NAS GC keeps each host's latest closure
+ssh -o BatchMode=yes "dyna@${NAS_HOST}" \
+  "mkdir -p \"\$HOME/.local/state/nix-cache-roots\" && nix-store --add-root \"\$HOME/.local/state/nix-cache-roots/fleet-${HOST_NAME}\" --indirect -r '${REAL_TARGET}' >/dev/null"
+
+echo "Done — fleet-${HOST_NAME} closure pinned & served at http://${NAS_HOST}:5000"

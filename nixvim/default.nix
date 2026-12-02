@@ -16,6 +16,7 @@ in
   config = lib.mkIf cfg.enable {
     programs.nixvim = {
       enable = true;
+      nixpkgs.config.allowUnfree = true;
       _module.args.hmPkgs = pkgs;
 
       imports = [

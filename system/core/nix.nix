@@ -26,4 +26,9 @@
     options = "--delete-older-than 30d";
   };
   nix.optimise.automatic = true;
+
+  programs.ssh.knownHosts.nas = {
+    extraHostNames = [ "100.97.162.110" "10.0.0.8" ];
+    publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF4iHGOPtV99dqCzJtIsnLqphg7UJDuq5biNG94Q2fzZ";
+  };
 }
