@@ -122,7 +122,7 @@ function M.setup()
 
         cursor = {
             inactive_timeout       = 5,
-            no_break_fs_vrr        = laptop and 0 or 2,
+            no_break_fs_vrr        = 0,
             enable_hyprcursor      = true,
             warp_on_monitor_change = 0,
         },
@@ -138,7 +138,7 @@ function M.setup()
             disable_splash_rendering = true,
             key_press_enables_dpms   = true,
             mouse_move_enables_dpms  = true,
-            vrr                      = laptop and 0 or 2,
+            vrr                      = 0,
             enable_swallow           = true,
             swallow_regex            = "^(ghostty|com\\.mitchellh\\.ghostty)$",
             focus_on_activate        = false,

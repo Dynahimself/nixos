@@ -23,7 +23,7 @@ function M.setup()
         supports_hdr  = 1,
         sdrbrightness = 1.2,
         sdrsaturation = 1.0,
-        vrr           = 2,
+        vrr           = 0,
     })
 
     -- Secondary: ASUS VG249 1920x1080@144Hz
@@ -32,7 +32,7 @@ function M.setup()
         mode     = "1920x1080@144",
         position = "2560x0",
         scale    = 1,
-        vrr      = 2,
+        vrr      = 0,
     })
 
     -- Laptop display
