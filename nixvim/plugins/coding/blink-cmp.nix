@@ -54,7 +54,27 @@
           preset = "default";
           "<C-e>" = [ "select_next" "fallback" ];
           "<C-i>" = [ "select_prev" "fallback" ];
-          "<Tab>" = [ "select_and_accept" "snippet_forward" "fallback" ];
+          "<C-x>" = [ "cancel" "fallback" ];
+          "<Tab>" = [
+            {
+              __raw = ''
+                function(cmp)
+                  if cmp.is_visible() then
+                    return cmp.select_and_accept()
+                  end
+                  if vim.api.nvim_get_mode().mode:sub(1, 1) == "i" then
+                    local ok, suggestion = pcall(require, "copilot.suggestion")
+                    if ok and suggestion.is_visible() then
+                      suggestion.accept()
+                      return true
+                    end
+                  end
+                end
+              '';
+            }
+            "snippet_forward"
+            "fallback"
+          ];
           "<S-Tab>" = [ "select_prev" "snippet_backward" "fallback" ];
           "<CR>" = [ "accept" "fallback" ];
         };

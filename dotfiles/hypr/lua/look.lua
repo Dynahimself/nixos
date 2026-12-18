@@ -138,6 +138,10 @@ function M.setup()
             middle_click_paste       = true,
         },
 
+        xwayland = {
+            create_abstract_socket = true,
+        },
+
         ecosystem = {
             no_update_news  = true,
             no_donation_nag = true,

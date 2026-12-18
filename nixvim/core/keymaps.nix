@@ -244,6 +244,22 @@
     { mode = "n"; key = "<leader>uz"; action.__raw = "function() require('snacks').zen() end"; options.desc = "Toggle Zen Focus Mode"; }
     { mode = "n"; key = "<leader>uD"; action.__raw = "function() local d = require('snacks').dim; if d.enabled then d.disable() else d.enable() end end"; options.desc = "Toggle Scope Dimming"; }
     { mode = "n"; key = "<leader>ub"; action = "<cmd>Gitsigns toggle_current_line_blame<cr>"; options.desc = "Toggle Inline Git Blame"; }
+    { mode = "n"; key = "<leader>uo"; action = "<cmd>OfficeMode<cr>"; options.desc = "Toggle Office Mode (Buffer)"; }
+    { mode = "n"; key = "<leader>uO"; action = "<cmd>OfficeModeSession<cr>"; options.desc = "Toggle Office Mode (Session)"; }
+
+    # LanguageTool & Office
+    { mode = "n"; key = "<leader>lc"; action = "<cmd>LTCheck<cr>"; options.desc = "LanguageTool Check"; }
+    { mode = "n"; key = "<leader>lf"; action = "<cmd>LTFix<cr>"; options.desc = "LanguageTool Fix Under Cursor"; }
+    { mode = "n"; key = "<leader>lq"; action = "<cmd>LTQuickFix<cr>"; options.desc = "LanguageTool Quick-Apply #1 Fix"; }
+    { mode = "n"; key = "<leader>la"; action = "<cmd>LTAccents<cr>"; options.desc = "Auto-Add French Accents"; }
+    { mode = "x"; key = "<leader>la"; action = ":LTAccents<cr>"; options.desc = "Auto-Add French Accents (Selection)"; }
+    { mode = "n"; key = "<leader>lr"; action = "<cmd>LTReview<cr>"; options.desc = "LanguageTool Interactive Review"; }
+    { mode = "n"; key = "<leader>lm"; action = "<cmd>LTMode<cr>"; options.desc = "LanguageTool Switch Language"; }
+    { mode = "n"; key = "<leader>li"; action = "<cmd>LTIgnore<cr>"; options.desc = "LanguageTool Add Word to Dict"; }
+    { mode = "n"; key = "<leader>lt"; action = "<cmd>LTToggle<cr>"; options.desc = "Toggle LanguageTool (Buffer)"; }
+    { mode = "n"; key = "<leader>le"; action = "<cmd>OfficeExport<cr>"; options.desc = "Export to Office (.docx/.odt/.pdf)"; }
+    { mode = "n"; key = "<leader>lu"; action = "<cmd>OfficeUnwrap<cr>"; options.desc = "Reflow/Unwrap Paragraphs"; }
+    { mode = "x"; key = "<leader>lu"; action = ":OfficeUnwrap<cr>"; options.desc = "Reflow/Unwrap Selection"; }
 
     # LSP References
     { mode = [ "n" "t" ]; key = "]]"; action.__raw = "function() require('snacks').words.jump(vim.v.count1) end"; options.desc = "Next Reference"; }

@@ -115,6 +115,29 @@
               '';
               color = { fg = "#f9e2af"; };
             }
+            {
+              __unkeyed-1.__raw = ''
+                function()
+                  return (_G.DynaOffice and _G.DynaOffice.status()) or ""
+                end
+              '';
+              color = { fg = "#cba6f7"; gui = "bold"; };
+            }
+            {
+              __unkeyed-1.__raw = ''
+                function()
+                  return (_G.DynaLT and _G.DynaLT.status()) or ""
+                end
+              '';
+              color.__raw = ''
+                function()
+                  if _G.DynaLT and _G.DynaLT.is_checking() then
+                    return { fg = "#f9e2af" }
+                  end
+                  return { fg = "#94e2d5" }
+                end
+              '';
+            }
             { __unkeyed-1 = "searchcount"; }
           ];
           lualine_y = [

@@ -19,6 +19,7 @@
             { "<leader>g", group = "git", icon = "󰊢" },
             { "<leader>gh", group = "hunks", icon = "" },
             { "<leader>h", group = "harpoon", icon = "󰛢" },
+            { "<leader>l", group = "language/office", icon = "󰗊" },
             { "<leader>o", group = "otter", icon = "󰻞" },
             { "<leader>q", group = "session", icon = "󰆓" },
             { "<leader>r", group = "refactor/run", icon = "" },
