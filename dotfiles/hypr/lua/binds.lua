@@ -50,7 +50,11 @@ function M.setup()
     hl.bind(mainMod .. " + SHIFT + N",     hl.dsp.exec_cmd("swaync-client -t -sw"),                                        { desc = "Notification Center" })
     hl.bind(mainMod .. " + L",             hl.dsp.exec_cmd("hyprlock"),                                                    { desc = "Lock Screen" })
     hl.bind(mainMod .. " + SHIFT + I",     hl.dsp.exec_cmd("rofi-wallpaper"),                                              { desc = "Wallpaper Switcher" })
-    hl.bind(mainMod .. " + SHIFT + P",     hl.dsp.exec_cmd("wlogout -b 5 -p layer-shell"),                                 { desc = "Power Menu (wlogout)" })
+    if require("theme").desktop then
+        hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("~/.config/wlogout/show"), { desc = "Power Menu (wlogout)" })
+    else
+        hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("wlogout -b 5 -p layer-shell"), { desc = "Power Menu" })
+    end
     hl.bind(mainMod .. " + SHIFT + T",     hl.dsp.exec_cmd("cshub-term-capture"),                                          { desc = "Capture CS Hub Term" })
     hl.bind(mainMod .. " + SHIFT + S",     hl.dsp.exec_cmd("sh -c 'if command -v satty >/dev/null; then grim -g \"$(slurp)\" - | satty -f -; else hyprshot -m region; fi'"), { desc = "Screenshot Region -> Annotate" })
     hl.bind(mainMod .. " + SHIFT + C",     hl.dsp.exec_cmd("sh -c 'if command -v hyprpicker >/dev/null; then c=$(hyprpicker -a -n); [ -n \"$c\" ] && notify-send \"Color Picker\" \"Copied $c\"; else notify-send \"Color Picker\" \"Rebuild needed for hyprpicker\"; fi'"), { desc = "Color Picker -> Clipboard" })

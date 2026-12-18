@@ -1,0 +1,4 @@
+[server]
+show_percentage = true
+top_margin = 0.84
+duration = 1100

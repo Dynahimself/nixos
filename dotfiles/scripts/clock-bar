@@ -172,7 +172,13 @@ if not pomo_text:
     lines.append("")
     lines.append("<span color='#6c7086'>Scroll: month · Click: today · Right-click: 25m Pomodoro</span>")
 
-text = now.strftime(" %a %d %b   %H:%M") + pomo_text
+if os.uname().nodename == "desktop":
+    text = now.strftime(
+        "<span foreground='#bac2de' weight='medium'>%a, %b %-d</span>"
+        "   ✦   <span foreground='#cdd6f4' font_family='JetBrainsMono Nerd Font'>%H:%M</span>"
+    ) + pomo_text
+else:
+    text = now.strftime(" %a %d %b   %H:%M") + pomo_text
 tooltip = "<tt><small>" + "\n".join(lines) + "</small></tt>"
 print(json.dumps({"text": text, "tooltip": tooltip, "class": cls}, ensure_ascii=False))
 PY

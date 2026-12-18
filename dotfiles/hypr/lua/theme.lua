@@ -1,5 +1,9 @@
 local M = {}
 
+local host = io.open("/proc/sys/kernel/hostname", "r")
+M.desktop = host and host:read("*l") == "desktop" or false
+if host then host:close() end
+
 M.palette = {
     rosewater = "f5e0dc",
     flamingo  = "f2cdcd",

@@ -1,8 +1,8 @@
-{ config, ... }:
+{ desktopDot, ... }:
 
-let
-  dot = p: config.lib.file.mkOutOfStoreSymlink "/etc/nixos/dotfiles/${p}";
-in
 {
-  xdg.configFile."waybar" = { source = dot "waybar"; force = true; };
+  xdg.configFile."waybar" = {
+    source = desktopDot "waybar";
+    force = true;
+  };
 }

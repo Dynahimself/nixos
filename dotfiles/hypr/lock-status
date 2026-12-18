@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Single-line Hyprlock labels. Keep external text out of Pango markup."""
+
+import datetime
+import html
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+
+def read(*args):
+    try:
+        return subprocess.check_output(
+            args, text=True, stderr=subprocess.DEVNULL, timeout=1.5
+        ).strip()
+    except (OSError, subprocess.SubprocessError, UnicodeError):
+        return ""
+
+
+def compact(value, limit):
+    text = " ".join(str(value or "").split())
+    return text if len(text) <= limit else text[:limit - 1].rstrip() + "…"
+
+
+def deadline():
+    path = Path.home() / ".cache/cshub/waybar-snapshot.json"
+    try:
+        items = json.loads(path.read_text()).get("open_items") or []
+    except (OSError, ValueError, AttributeError):
+        return ""
+    today = datetime.date.today()
+    due = []
+    for item in items:
+        try:
+            day = datetime.date.fromisoformat(item["due_date"][:10])
+        except (TypeError, KeyError, ValueError):
+            continue
+        if (day - today).days <= 7:
+            due.append((day, item))
+    if not due:
+        return ""
+    day, item = min(due, key=lambda pair: pair[0])
+    days = (day - today).days
+    when = f"{abs(days)}d late" if days < 0 else {0: "Today", 1: "Tomorrow"}.get(days, f"In {days}d")
+    kind = compact(item.get("kind"), 16).capitalize()
+    title = compact(item.get("title"), 44)
+    course = compact(item.get("course"), 16)
+    return "    ".join(part for part in ["󰑴  " + when, kind, title, course] if part)
+
+
+def music():
+    if read("playerctl", "status") != "Playing":
+        return ""
+    title = read("playerctl", "metadata", "--format", "{{ artist }} — {{ title }}")
+    return "󰎆   " + compact(title.strip(" —"), 64) if title else ""
+
+
+def system():
+    fields = []
+    try:
+        temps = json.loads(read("hw-temp-bar")).get("text")
+        if temps:
+            fields.append(temps)
+    except (ValueError, AttributeError):
+        pass
+    # Read the active route instead of requesting a Wi-Fi scan on the lock screen.
+    try:
+        routes = json.loads(read("ip", "-j", "-4", "route", "show", "default"))
+        route = min(routes, key=lambda r: r.get("metric", 0), default={})
+        device = route.get("dev", "")
+        fields.append("󰖩  Wi-Fi" if device.startswith("wl") else "󰈀  Ethernet" if device else "󰤭  Offline")
+    except (ValueError, AttributeError):
+        pass
+    variant = read("hyprctl", "getoption", "input:kb_variant")
+    if variant:
+        fields.append("󰌌  " + ("Colemak-DH" if "colemak_dh" in variant else "QWERTY"))
+    return "     ".join(fields)
+
+
+if __name__ == "__main__":
+    label = {"deadline": deadline, "music": music, "system": system}[sys.argv[1]]()
+    print(html.escape(label, quote=False))

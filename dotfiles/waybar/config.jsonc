@@ -1,76 +1,68 @@
 {
   "layer": "top",
   "position": "top",
-  "height": 36,
-  "margin-top": 6,
-  "margin-left": 10,
-  "margin-right": 10,
-  "spacing": 6,
+  "height": 40,
+  "margin-top": 10,
+  "margin-left": 12,
+  "margin-right": 12,
+  "spacing": 0,
   "exclusive": true,
   "gtk-layer-shell": true,
   "fixed-center": true,
 
   "modules-left": [
+    "custom/launcher",
     "hyprland/workspaces",
     "hyprland/submap",
     "hyprland/window",
+    "mpris",
     "custom/cshub",
     "custom/fleet"
   ],
+
   "modules-center": [
-    "mpris",
     "custom/clock"
   ],
+
   "modules-right": [
     "custom/mode",
     "custom/recording",
     "group/sys",
-    "hyprland/language",
-    "backlight",
-    "pulseaudio",
-    "bluetooth",
-    "network",
-    "battery",
+    "group/devices",
     "tray",
     "custom/notification",
     "custom/power"
   ],
 
+  "custom/launcher": {
+    "format": "",
+    "tooltip-format": "Apps   •   Right-click for system controls",
+    "on-click": "rofi -show drun",
+    "on-click-right": "rofi-system",
+    "on-click-middle": "rofi -show window"
+  },
+
   "hyprland/workspaces": {
     "on-click": "activate",
-    "format": "{id}{icon}",
-    "format-icons": {
-      "1": " ",
-      "2": " 󰈹",
-      "3": " ",
-      "4": " 󰑴",
-      "5": " 󰙯",
-      "6": " 󰈙",
-      "7": " 󰒍",
-      "8": " 󰚩",
-      "9": " 󰊴",
-      "10": " 󰇘",
-      "default": ""
-    },
+    "format": "{id}",
     "all-outputs": false,
     "disable-scroll": false,
     "active-only": false,
     "persistent-workspaces": {
       "DP-3": [1, 2, 3, 4, 5],
-      "HDMI-A-1": [6, 7, 8, 9, 10],
-      "eDP-1": [1, 2, 3, 4, 5]
+      "HDMI-A-1": [6, 7, 8, 9, 10]
     }
   },
 
   "hyprland/submap": {
     "format": "󰌌 {}",
-    "max-length": 18,
+    "max-length": 8,
     "tooltip": false
   },
 
   "hyprland/window": {
     "format": "{title}",
-    "max-length": 36,
+    "max-length": 23,
     "separate-outputs": true,
     "rewrite": {
       "(.*) — Zen Browser": "󰈹 $1",
@@ -81,7 +73,8 @@
       "Spotify(.*)": " Spotify$1",
       "(.*) — Dolphin": " $1",
       "(.*)\\.pdf(.*)": "󰈦 $1.pdf"
-    }
+    },
+    "on-click": "rofi -show window"
   },
 
   "custom/cshub": {
@@ -91,14 +84,16 @@
     "signal": 10,
     "on-click": "rofi-cshub",
     "on-click-middle": "ghostty -e bash -lc 'cshub dash; echo; read -rp \"Press Enter to close...\"'",
-    "on-click-right": "zen http://100.68.54.112:8200"
+    "on-click-right": "zen http://100.68.54.112:8200",
+    "max-length": 19
   },
 
   "custom/fleet": {
     "exec": "fleet-bar",
     "return-type": "json",
     "interval": 30,
-    "on-click": "rofi-fleet"
+    "on-click": "rofi-fleet",
+    "max-length": 19
   },
 
   "custom/mode": {
@@ -106,21 +101,23 @@
     "return-type": "json",
     "interval": 5,
     "signal": 9,
-    "on-click": "rofi-system"
+    "on-click": "rofi-system",
+    "max-length": 15
   },
 
   "custom/recording": {
     "exec": "sh -c 'pgrep -x wf-recorder >/dev/null && echo \"{\\\"text\\\":\\\"󰑊 REC\\\",\\\"tooltip\\\":\\\"Click to stop recording\\\"}\" || echo \"\"'",
     "return-type": "json",
     "interval": 2,
-    "on-click": "pkill -INT -x wf-recorder"
+    "on-click": "pkill -INT -x wf-recorder",
+    "format": "{}"
   },
 
   "mpris": {
     "format": "{player_icon} {dynamic}",
     "format-paused": "{status_icon} <i>{dynamic}</i>",
     "dynamic-order": ["artist", "title"],
-    "dynamic-len": 28,
+    "dynamic-len": 21,
     "player-icons": {
       "default": "󰎆",
       "spotify": "",
@@ -131,7 +128,8 @@
     },
     "on-click": "playerctl play-pause",
     "on-scroll-up": "playerctl next",
-    "on-scroll-down": "playerctl previous"
+    "on-scroll-down": "playerctl previous",
+    "max-length": 23
   },
 
   "custom/clock": {
@@ -139,10 +137,10 @@
     "return-type": "json",
     "interval": 5,
     "signal": 8,
-    "on-scroll-up": "clock-bar +1 && pkill -RTMIN+8 waybar",
-    "on-scroll-down": "clock-bar -1 && pkill -RTMIN+8 waybar",
-    "on-click": "clock-bar reset && pkill -RTMIN+8 waybar",
-    "on-click-right": "clock-bar pomo && pkill -RTMIN+8 waybar && pkill -RTMIN+9 waybar"
+    "on-scroll-up": "clock-bar +1 && pkill -RTMIN+8 -x .waybar-wrapped",
+    "on-scroll-down": "clock-bar -1 && pkill -RTMIN+8 -x .waybar-wrapped",
+    "on-click": "clock-bar reset && pkill -RTMIN+8 -x .waybar-wrapped",
+    "on-click-right": "clock-bar pomo && pkill -RTMIN+8 -x .waybar-wrapped && pkill -RTMIN+9 -x .waybar-wrapped"
   },
 
   "group/sys": {
@@ -151,7 +149,7 @@
   },
 
   "cpu": {
-    "format": " {usage}%",
+    "format": "  {usage}%",
     "interval": 2,
     "tooltip": true,
     "on-click": "ghostty -e btop"
@@ -166,7 +164,7 @@
   },
 
   "memory": {
-    "format": " {used:0.1f}G",
+    "format": "  {used:0.1f}G",
     "interval": 5,
     "tooltip-format": "{used:0.1f} GiB / {total:0.1f} GiB ({percentage}%)",
     "on-click": "ghostty -e btop"
@@ -174,30 +172,28 @@
 
   "disk": {
     "interval": 60,
-    "paths": ["/"],
-    "format": "󰋊 {percentage_used}%",
+    "format": "󰋊  {percentage_used}%",
     "tooltip-format": "{used} / {total} ({free} free)",
-    "on-click": "dolphin"
+    "on-click": "dolphin",
+    "paths": ["/"]
+  },
+
+  "group/devices": {
+    "orientation": "horizontal",
+    "modules": ["hyprland/language", "pulseaudio", "bluetooth", "network"]
   },
 
   "hyprland/language": {
-    "format": "󰌌 {}",
+    "format": "{}",
     "format-en": "QWE",
     "format-en-colemak_dh": "COL",
-    "on-click": "hyprctl eval 'require(\"automation\").toggle_colemak()'"
-  },
-
-  "backlight": {
-    "format": "{icon} {percent}%",
-    "format-icons": ["󰃞", "󰃟", "󰃠"],
-    "on-scroll-up": "brightnessctl set 5%+",
-    "on-scroll-down": "brightnessctl set 5%-",
-    "tooltip": false
+    "on-click": "hyprctl eval 'require(\"automation\").toggle_colemak()'",
+    "tooltip-format": "Keyboard   •   {}"
   },
 
   "pulseaudio": {
-    "format": "{icon} {volume}%",
-    "format-muted": "󰖁 muted",
+    "format": "{icon}  {volume}%",
+    "format-muted": "󰖁  Mute",
     "format-icons": {
       "headphone": "",
       "hands-free": "",
@@ -212,8 +208,8 @@
 
   "bluetooth": {
     "format": "󰂯",
-    "format-connected": "󰂱 {device_alias}",
-    "format-connected-battery": "󰂱 {device_alias} {device_battery_percentage}%",
+    "format-connected": "󰂱",
+    "format-connected-battery": "󰂱 {device_battery_percentage}%",
     "format-disabled": "󰂲",
     "format-off": "󰂲",
     "max-length": 16,
@@ -224,13 +220,13 @@
   },
 
   "network": {
-    "format-wifi": "{icon} {essid}",
+    "format-wifi": "{icon}",
     "format-ethernet": "󰈀",
     "format-linked": "󰈀",
-    "format-disconnected": "󰤭 Offline",
+    "format-disconnected": "󰤭",
     "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
-    "max-length": 16,
-    "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ipaddr}/{cidr} · {frequency}GHz\nClick to open Wi-Fi menu",
+    "max-length": 8,
+    "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ipaddr}/{cidr}   {frequency} GHz\nClick for networks",
     "tooltip-format-ethernet": "{ifname}: {ipaddr}/{cidr}",
     "tooltip-format-linked": "{ifname} (linked)",
     "tooltip-format-disconnected": "Disconnected — click to open Wi-Fi menu",
@@ -238,24 +234,9 @@
     "on-click-right": "nm-connection-editor"
   },
 
-  "battery": {
-    "interval": 15,
-    "states": {
-      "good": 80,
-      "warning": 25,
-      "critical": 15
-    },
-    "format": "{icon} {capacity}%",
-    "format-charging": "󰂄 {capacity}%",
-    "format-plugged": "󰚥 {capacity}%",
-    "format-full": "󰁹 {capacity}%",
-    "format-icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
-    "tooltip-format": "{timeTo}\nPower: {power:.1f}W"
-  },
-
   "tray": {
-    "icon-size": 15,
-    "spacing": 8
+    "icon-size": 17,
+    "spacing": 9
   },
 
   "custom/notification": {
@@ -272,7 +253,7 @@
       "dnd-inhibited-none": "󰂛"
     },
     "return-type": "json",
-    "exec-if": "which swaync-client",
+    "exec-if": "command -v swaync-client >/dev/null",
     "exec": "swaync-client -swb",
     "on-click": "swaync-client -t -sw",
     "on-click-right": "swaync-client -d -sw",
@@ -280,8 +261,8 @@
   },
 
   "custom/power": {
-    "format": "⏻",
+    "format": "",
     "tooltip-format": "Power menu",
-    "on-click": "wlogout -b 5 -p layer-shell &"
+    "on-click": "~/.config/wlogout/show"
   }
 }

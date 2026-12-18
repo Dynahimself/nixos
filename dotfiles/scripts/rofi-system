@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-st_study=$([ -f /tmp/dyna-study-mode ] && echo "[ON]" || echo "[OFF]")
-st_game=$([ -f /tmp/dyna-game-mode ] && echo "[ON]" || echo "[OFF]")
 st_night=$(pgrep -x hyprsunset >/dev/null 2>&1 && echo "[ON 4200K]" || echo "[OFF]")
 st_rec=$(pgrep -x wf-recorder >/dev/null 2>&1 && echo "[REC]" || echo "[OFF]")
 st_pomo=$([ -f "${XDG_RUNTIME_DIR:-/tmp}/waybar-pomo-end" ] && echo "[ACTIVE]" || echo "[OFF]")
@@ -10,31 +8,61 @@ st_kb=$(hyprctl getoption input:kb_variant 2>/dev/null | grep -q colemak_dh && e
 st_ffm=$([ "$(hyprctl getoption input:follow_mouse -j 2>/dev/null | jq -r .int)" = "1" ] && echo "[ON]" || echo "[OFF]")
 cur_acc=$(jq -r '"\(.name) (\(.primary))"' "$HOME/.cache/mocha-theme/accent.json" 2>/dev/null || echo "Mauve")
 
-choice=$(printf '%s\n' \
-  "󰉋  Desktop Workbench & Project Hub (SUPER+D)" \
-  "󰏘  Catppuccin Accent Switcher [${cur_acc}]" \
-  "󰸉  Auto-Match Accent to Current Wallpaper" \
-  "󰸉  Wallpaper Switcher (SUPER+SHIFT+W)" \
-  "󰔟  Pomodoro 25m Focus Timer ${st_pomo}" \
-  "󰑴  Study Mode Toggle ${st_study} (SUPER+F1)" \
-  "󰊴  Gaming Mode Toggle ${st_game} (SUPER+F2)" \
-  "󰖔  Night Light Toggle ${st_night}" \
-  "󰕾  Audio & Mic Switcher (SUPER+O)" \
-  "󰃬  Calculator (SUPER+C)" \
-  "󰅌  Clipboard History (SUPER+V)" \
-  "󰖩  Network & Tailscale Manager (SUPER+W)" \
-  "󰂯  Bluetooth Manager" \
-  "󰕾  Audio Mixer (pavucontrol)" \
-  "󰄀  Screenshot Region -> Annotate (SUPER+SHIFT+S)" \
-  "󰄀  Screenshot Window" \
-  "󰄀  Screenshot Fullscreen" \
-  "󰈋  Color Picker -> Clipboard (SUPER+SHIFT+C)" \
-  "󰈬  OCR Region eng+fra -> Clipboard (SUPER+SHIFT+O)" \
-  "󰑊  Screen Recording MP4 ${st_rec} (SUPER+SHIFT+R)" \
-  "󰌌  Keyboard Layout ${st_kb} (SUPER+G)" \
-  "󰍽  Focus-Follows-Mouse ${st_ffm}" \
-  "󰑓  Reload Hyprland & Waybar" \
-  "󰌌  Command Palette & Keybinds (SUPER+/)" | rofi -dmenu -i -p "󰒓 System" -mesg "Accent: ${cur_acc}  ·  KB: ${st_kb}  ·  Study: ${st_study}  ·  Game: ${st_game}" || true)
+if [[ $(< /proc/sys/kernel/hostname) == desktop ]]; then
+  # Keep the action names used by the dispatcher below and align the shortcuts.
+  choice=$(printf '%s   %-41s  %s\n' \
+    "󰌌" "Command Palette"                         "Super + /" \
+    "󰉋" "Desktop Workbench"                       "Super + D" \
+    "󰕾" "Audio & Mic"                             "Super + O" \
+    "󰖩" "Network & Tailscale"                     "Super + W" \
+    "󰂯" "Bluetooth Manager"                       "" \
+    "󰅌" "Clipboard History"                       "Super + V" \
+    "󰃬" "Calculator"                              "Super + C" \
+    "󰸉" "Wallpaper Switcher"                      "Super + Shift + W" \
+    "󰏘" "Accent Switcher"                         "" \
+    "󰸉" "Auto-Match Accent to wallpaper"          "" \
+    "󰄀" "Screenshot Region and annotate"          "Super + Shift + S" \
+    "󰍹" "Screenshot Window"                       "" \
+    "󰍺" "Screenshot Fullscreen"                   "" \
+    "󰈋" "Color Picker"                            "Super + Shift + C" \
+    "󰈬" "OCR Region (French and English)"         "Super + Shift + O" \
+    "󰑊" "Screen Recording  ${st_rec}"             "Super + Shift + R" \
+    "󰕾" "Audio Mixer"                             "" \
+    "󰌌" "Keyboard Layout  ${st_kb}"               "Super + G" \
+    "󰔟" "Pomodoro  ${st_pomo}"                    "" \
+    "󰖔" "Night Light  ${st_night}"                "" \
+    "󰍽" "Focus-Follows-Mouse  ${st_ffm}"          "" \
+    "󰑓" "Reload Hyprland & Waybar"                "" \
+    | rofi -dmenu -i -no-custom -p "󰒓  System" -mesg "Mocha    ${cur_acc}       ${st_kb}" || true)
+else
+  st_study=$([ -f /tmp/dyna-study-mode ] && echo "[ON]" || echo "[OFF]")
+  st_game=$([ -f /tmp/dyna-game-mode ] && echo "[ON]" || echo "[OFF]")
+  choice=$(printf '%s\n' \
+    "󰉋  Desktop Workbench & Project Hub (SUPER+D)" \
+    "󰏘  Catppuccin Accent Switcher [${cur_acc}]" \
+    "󰸉  Auto-Match Accent to Current Wallpaper" \
+    "󰸉  Wallpaper Switcher (SUPER+SHIFT+W)" \
+    "󰔟  Pomodoro 25m Focus Timer ${st_pomo}" \
+    "󰑴  Study Mode Toggle ${st_study} (SUPER+F1)" \
+    "󰊴  Gaming Mode Toggle ${st_game} (SUPER+F2)" \
+    "󰖔  Night Light Toggle ${st_night}" \
+    "󰕾  Audio & Mic Switcher (SUPER+O)" \
+    "󰃬  Calculator (SUPER+C)" \
+    "󰅌  Clipboard History (SUPER+V)" \
+    "󰖩  Network & Tailscale Manager (SUPER+W)" \
+    "󰂯  Bluetooth Manager" \
+    "󰕾  Audio Mixer (pavucontrol)" \
+    "󰄀  Screenshot Region -> Annotate (SUPER+SHIFT+S)" \
+    "󰄀  Screenshot Window" \
+    "󰄀  Screenshot Fullscreen" \
+    "󰈋  Color Picker -> Clipboard (SUPER+SHIFT+C)" \
+    "󰈬  OCR Region eng+fra -> Clipboard (SUPER+SHIFT+O)" \
+    "󰑊  Screen Recording MP4 ${st_rec} (SUPER+SHIFT+R)" \
+    "󰌌  Keyboard Layout ${st_kb} (SUPER+G)" \
+    "󰍽  Focus-Follows-Mouse ${st_ffm}" \
+    "󰑓  Reload Hyprland & Waybar" \
+    "󰌌  Command Palette & Keybinds (SUPER+/)" | rofi -dmenu -i -p "󰒓 System" -mesg "Accent: ${cur_acc}  ·  KB: ${st_kb}  ·  Study: ${st_study}  ·  Game: ${st_game}" || true)
+fi
 
 [ -z "$choice" ] && exit 0
 case "$choice" in

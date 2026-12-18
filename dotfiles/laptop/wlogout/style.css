@@ -1,0 +1,52 @@
+@define-color accent #cba6f7;
+@import "/home/dyna/.cache/mocha-theme/accent.css";
+
+* {
+  font-family: "JetBrainsMono Nerd Font", sans-serif;
+  box-shadow: none;
+}
+
+window {
+  background-color: rgba(17, 17, 27, 0.72);
+}
+
+button {
+  color: #cdd6f4;
+  background-color: rgba(24, 24, 37, 0.86);
+  background-repeat: no-repeat;
+  background-position: center 36%;
+  background-size: 26%;
+  border: 2px solid #313244;
+  border-radius: 16px;
+  margin: 14px;
+  padding-top: 90px;
+  font-size: 15px;
+  font-weight: 700;
+  transition: all 0.16s ease;
+}
+
+button:focus,
+button:active,
+button:hover {
+  background-color: rgba(49, 50, 68, 0.92);
+  border-color: @accent;
+  color: @accent;
+}
+
+#lock     { background-image: image(url("/home/dyna/.config/wlogout/icons/lock.png")); }
+#logout   { background-image: image(url("/home/dyna/.config/wlogout/icons/logout.png")); }
+#suspend  { background-image: image(url("/home/dyna/.config/wlogout/icons/suspend.png")); }
+#reboot   { background-image: image(url("/home/dyna/.config/wlogout/icons/reboot.png")); }
+#shutdown { background-image: image(url("/home/dyna/.config/wlogout/icons/shutdown.png")); }
+
+#shutdown:hover,
+#shutdown:focus {
+  border-color: #cba6f7;
+  color: #f38ba8;
+}
+
+#reboot:hover,
+#reboot:focus {
+  border-color: #cba6f7;
+  color: #fab387;
+}

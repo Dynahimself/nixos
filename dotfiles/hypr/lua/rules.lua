@@ -1,7 +1,8 @@
 local M = {}
 
 function M.setup()
-    -- Layer rules
+    -- Full-output overlays use a fade so the UI stays anchored to its controls.
+    local desktop = require("theme").desktop
     hl.layer_rule({
         name         = "waybar-glass",
         match        = { namespace = "^waybar$" },
@@ -16,7 +17,7 @@ function M.setup()
         blur         = true,
         ignore_alpha = 0.2,
         dim_around   = true,
-        animation    = "popin 90%",
+        animation    = desktop and "fade" or "popin 90%",
     })
 
     hl.layer_rule({
@@ -24,7 +25,7 @@ function M.setup()
         match        = { namespace = "^swaync-control-center$" },
         blur         = true,
         ignore_alpha = 0.2,
-        animation    = "slide right",
+        animation    = desktop and "fade" or "slide right",
     })
 
     hl.layer_rule({
@@ -32,7 +33,7 @@ function M.setup()
         match        = { namespace = "^swaync-notification-window$" },
         blur         = true,
         ignore_alpha = 0.2,
-        animation    = "slide right",
+        animation    = desktop and "fade" or "slide right",
     })
 
     hl.layer_rule({
@@ -40,7 +41,7 @@ function M.setup()
         match        = { namespace = "^swayosd$" },
         blur         = true,
         ignore_alpha = 0.2,
-        animation    = "popin 90%",
+        animation    = desktop and "popin 97%" or "popin 90%",
     })
 
     hl.layer_rule({

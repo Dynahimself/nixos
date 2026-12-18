@@ -1,24 +1,17 @@
 local theme = require("theme")
 local M = {}
 
-local function is_laptop()
-    local f = io.open("/proc/sys/kernel/hostname", "r")
-    if not f then return false end
-    local h = (f:read("*l") or ""):gsub("%s+", "")
-    f:close()
-    return h == "laptop"
-end
-
 function M.setup()
-    local laptop = is_laptop()
+    local laptop = not theme.desktop
+    local gap = laptop and 10 or 12
     local P = theme.palette
     local acc = theme.load_accent()
 
     hl.config({
         general = {
-            gaps_in                 = 5,
-            gaps_out                = 10,
-            float_gaps              = 10,
+            gaps_in                 = gap / 2,
+            gaps_out                = gap,
+            float_gaps              = gap,
             border_size             = 2,
             extend_border_grab_area = 14,
             hover_icon_on_border    = true,
@@ -26,32 +19,32 @@ function M.setup()
             resize_on_border        = true,
             snap = {
                 enabled        = true,
-                window_gap     = 10,
-                monitor_gap    = 10,
+                window_gap     = gap,
+                monitor_gap    = gap,
                 border_overlap = false,
                 respect_gaps   = true,
             },
         },
 
         decoration = {
-            rounding           = 12,
-            rounding_power     = 2.2,
+            rounding           = laptop and 12 or 14,
+            rounding_power     = laptop and 2.2 or 2.4,
             active_opacity     = 1.0,
-            inactive_opacity   = 0.96,
+            inactive_opacity   = laptop and 0.96 or 1.0,
             fullscreen_opacity = 1.0,
-            dim_special        = 0.38,
+            dim_special        = laptop and 0.38 or 0.48,
             dim_modal          = true,
             blur = {
                 enabled            = true,
-                size               = 6,
+                size               = laptop and 6 or 5,
                 passes             = 3,
                 new_optimizations  = true,
                 ignore_opacity     = true,
                 xray               = false,
-                noise              = 0.014,
+                noise              = laptop and 0.014 or 0.008,
                 contrast           = 0.96,
                 brightness         = 0.86,
-                vibrancy           = 0.22,
+                vibrancy           = laptop and 0.22 or 0.13,
                 vibrancy_darkness  = 0.08,
                 special            = true,
                 popups             = true,
@@ -59,13 +52,13 @@ function M.setup()
             },
             shadow = {
                 enabled        = true,
-                range          = 18,
+                range          = laptop and 18 or 20,
                 render_power   = 3,
                 color          = "rgba(" .. P.crust .. "cc)",
                 color_inactive = "rgba(" .. P.crust .. "88)",
             },
             glow = {
-                enabled        = true,
+                enabled        = laptop,
                 range          = 16,
                 render_power   = 3,
                 color          = "rgba(" .. acc.primary .. "55)",
@@ -79,11 +72,11 @@ function M.setup()
             focus_removed_window = true,
             groupbar = {
                 enabled             = true,
-                font_family         = "JetBrainsMono Nerd Font",
-                font_size           = 11,
+                font_family         = laptop and "JetBrainsMono Nerd Font" or "Noto Sans",
+                font_size           = laptop and 11 or 13,
                 font_weight_active  = "bold",
-                height              = 22,
-                indicator_height    = 3,
+                height              = laptop and 22 or 26,
+                indicator_height    = laptop and 3 or 2,
                 indicator_gap       = 2,
                 rounding            = 8,
                 gaps_in             = 4,
@@ -167,28 +160,28 @@ function M.setup()
 
     theme.apply_accent(acc.primary, acc.secondary)
 
-    -- Animations
+    -- Short transitions on the dual high-refresh displays.
     hl.curve("easeOutQuint",   { type = "bezier", points = { {0.23, 1},    {0.32, 1}    } })
+    hl.curve("almostLinear",   { type = "bezier", points = { {0.5, 0.5},   {0.75, 1}    } })
     hl.curve("easeInOutCubic", { type = "bezier", points = { {0.65, 0.05}, {0.36, 1}    } })
     hl.curve("linear",         { type = "bezier", points = { {0, 0},       {1, 1}       } })
-    hl.curve("almostLinear",   { type = "bezier", points = { {0.5, 0.5},   {0.75, 1}    } })
     hl.curve("quick",          { type = "bezier", points = { {0.15, 0},    {0.1, 1}     } })
     hl.curve("snappy",         { type = "spring", mass = 1, stiffness = 320, damping = 35 })
 
     hl.animation({ leaf = "global",           enabled = true, speed = 10,  bezier = "default" })
-    hl.animation({ leaf = "border",           enabled = true, speed = 5.0, bezier = "easeOutQuint" })
+    hl.animation({ leaf = "border",           enabled = true, speed = laptop and 5.0 or 2.2, bezier = "easeOutQuint" })
     hl.animation({ leaf = "windows",          enabled = true, speed = 4.2, spring = "snappy" })
-    hl.animation({ leaf = "windowsIn",        enabled = true, speed = 3.8, spring = "snappy",       style = "popin 88%" })
-    hl.animation({ leaf = "windowsOut",       enabled = true, speed = 1.6, bezier = "quick",        style = "popin 88%" })
+    hl.animation({ leaf = "windowsIn",        enabled = true, speed = laptop and 3.8 or 2.4, spring = "snappy", style = laptop and "popin 88%" or "popin 96%" })
+    hl.animation({ leaf = "windowsOut",       enabled = true, speed = laptop and 1.6 or 1.4, bezier = "quick", style = laptop and "popin 88%" or "popin 97%" })
     hl.animation({ leaf = "fadeIn",           enabled = true, speed = 1.8, bezier = "almostLinear" })
     hl.animation({ leaf = "fadeOut",          enabled = true, speed = 1.4, bezier = "almostLinear" })
     hl.animation({ leaf = "fade",             enabled = true, speed = 2.8, bezier = "quick" })
     hl.animation({ leaf = "layers",           enabled = true, speed = 3.4, bezier = "easeOutQuint" })
-    hl.animation({ leaf = "layersIn",         enabled = true, speed = 3.2, bezier = "easeOutQuint", style = "popin 92%" })
+    hl.animation({ leaf = "layersIn",         enabled = true, speed = laptop and 3.2 or 2.0, bezier = "easeOutQuint", style = laptop and "popin 92%" or "popin 97%" })
     hl.animation({ leaf = "layersOut",        enabled = true, speed = 1.6, bezier = "quick",        style = "fade" })
     hl.animation({ leaf = "fadeLayersIn",     enabled = true, speed = 1.8, bezier = "almostLinear" })
     hl.animation({ leaf = "fadeLayersOut",    enabled = true, speed = 1.4, bezier = "almostLinear" })
-    hl.animation({ leaf = "workspaces",       enabled = true, speed = 2.4, bezier = "easeOutQuint", style = "slidefade 16%" })
+    hl.animation({ leaf = "workspaces",       enabled = true, speed = laptop and 2.4 or 1.9, bezier = "easeOutQuint", style = laptop and "slidefade 16%" or "slidefade 8%" })
     hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 2.6, bezier = "easeOutQuint", style = "slidevert" })
     hl.animation({ leaf = "zoomFactor",       enabled = true, speed = 6.0, bezier = "easeOutQuint" })
 

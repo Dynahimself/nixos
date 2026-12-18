@@ -8,38 +8,68 @@ if [ ${#imgs[@]} -eq 0 ]; then
   exit 0
 fi
 
-cur="none"
-[ -e "$HOME/.cache/current-wallpaper" ] && cur=$(basename "$(readlink -f "$HOME/.cache/current-wallpaper" 2>/dev/null || echo "$HOME/.cache/current-wallpaper")")
-
-chosen=$(
-  {
-    printf '%s\n' "  Random Wallpaper"
-    printf '%s\n' "󰏘  Auto-Match Mocha Accent to Current Wallpaper"
-    for f in "${imgs[@]}"; do
-      printf '%s\0icon\x1f%s\n' "$(basename "$f")" "$f"
-    done
-  } | rofi -dmenu -show-icons -i -p "󰸉 Wallpaper" -mesg "Current: ${cur}" \
-      -theme-str 'element-icon { size: 56px; } listview { lines: 6; }' || true
-)
-
-[ -z "$chosen" ] && exit 0
-
-if [ "$chosen" = "󰏘  Auto-Match Mocha Accent to Current Wallpaper" ]; then
-  theme-accent --auto
-  exit 0
-fi
-
-full=""
-if [ "$chosen" = "  Random Wallpaper" ]; then
-  idx=$(( RANDOM % ${#imgs[@]} ))
-  full="${imgs[$idx]}"
-  chosen=$(basename "$full")
+if [[ $(< /proc/sys/kernel/hostname) == desktop ]]; then
+  # Select by index, so two images with the same filename still work.
+  selection=$(
+    {
+      for f in "${imgs[@]}"; do
+        filename=${f##*/}
+        title=${filename%.*}
+        title=${title#mocha-}
+        title=${title//[-_]/ }
+        case "$title" in
+          main) title="Cloudscape" ;;
+          "geometric nix") title="Geometric Nix" ;;
+          *) title=${title^} ;;
+        esac
+        [[ "$f" -ef "$HOME/.cache/current-wallpaper" ]] && title="   $title"
+        printf '%s\0icon\x1f%s\x1fmeta\x1f%s\n' "$title" "$f" "$filename"
+      done
+      printf 'Random wallpaper\0icon\x1f%s\n' "$HOME/.config/rofi/shuffle.svg"
+      printf 'Match accent to wallpaper\0icon\x1f%s\n' "$HOME/.config/rofi/palette.svg"
+    } | MOCHA_GALLERY=true rofi -dmenu -show-icons -i -no-custom -format i -p "󰸉  Wallpaper" || true
+  )
+  [[ "$selection" =~ ^[0-9]+$ ]] || exit 0
+  if (( selection == ${#imgs[@]} + 1 )); then
+    exec theme-accent --auto
+  elif (( selection == ${#imgs[@]} )); then
+    selection=$(( RANDOM % ${#imgs[@]} ))
+  fi
+  full=${imgs[selection]}
+  chosen=${full##*/}
 else
-  for f in "${imgs[@]}"; do
-    [ "$(basename "$f")" = "$chosen" ] && full="$f" && break
-  done
+  cur="none"
+  [ -e "$HOME/.cache/current-wallpaper" ] && cur=$(basename "$(readlink -f "$HOME/.cache/current-wallpaper" 2>/dev/null || echo "$HOME/.cache/current-wallpaper")")
+  chosen=$(
+    {
+      printf '%s\n' "  Random Wallpaper"
+      printf '%s\n' "󰏘  Auto-Match Mocha Accent to Current Wallpaper"
+      for f in "${imgs[@]}"; do
+        printf '%s\0icon\x1f%s\n' "$(basename "$f")" "$f"
+      done
+    } | rofi -dmenu -show-icons -i -p "󰸉 Wallpaper" -mesg "Current: ${cur}" \
+        -theme-str 'element-icon { size: 56px; } listview { lines: 6; }' || true
+  )
+
+  [ -z "$chosen" ] && exit 0
+
+  if [ "$chosen" = "󰏘  Auto-Match Mocha Accent to Current Wallpaper" ]; then
+    theme-accent --auto
+    exit 0
+  fi
+
+  full=""
+  if [ "$chosen" = "  Random Wallpaper" ]; then
+    idx=$(( RANDOM % ${#imgs[@]} ))
+    full="${imgs[$idx]}"
+    chosen=$(basename "$full")
+  else
+    for f in "${imgs[@]}"; do
+      [ "$(basename "$f")" = "$chosen" ] && full="$f" && break
+    done
+  fi
+  [ -z "$full" ] && exit 0
 fi
-[ -z "$full" ] && exit 0
 
 mkdir -p "$HOME/.cache"
 ln -sf "$full" "$HOME/.cache/current-wallpaper"

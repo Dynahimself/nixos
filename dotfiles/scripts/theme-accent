@@ -180,6 +180,38 @@ if [ -f "$ACCENT_JSON" ]; then
   cur=$(jq -r '"\(.name) (\(.primary))"' "$ACCENT_JSON" 2>/dev/null || echo "$cur")
 fi
 
+if [[ $(< /proc/sys/kernel/hostname) == desktop ]]; then
+  # Return the row number so markup and typed text never become theme data.
+  colors=(
+    "Mauve cba6f7 89b4fa"    "Lavender b4befe 89b4fa" "Blue 89b4fa cba6f7"
+    "Sapphire 74c7ec b4befe" "Sky 89dceb 89b4fa"      "Teal 94e2d5 89dceb"
+    "Green a6e3a1 94e2d5"    "Yellow f9e2af fab387"   "Peach fab387 f9e2af"
+    "Maroon eba0ac f38ba8"   "Red f38ba8 fab387"      "Pink f5c2e7 cba6f7"
+    "Flamingo f2cdcd fab387" "Rosewater f5e0dc f5c2e7"
+  )
+  pick=$(
+    {
+      printf '%s\n' "󰸉   Match wallpaper"
+      for pair in "${colors[@]}"; do
+        read -r name primary secondary <<< "$pair"
+        mark=""
+        [[ "$cur" == "$name "* ]] && mark="  "
+        printf '<span foreground="#%s">●</span> <span foreground="#%s">●</span>   %-12s<span foreground="#a6adc8">#%s</span>%s\n' \
+          "$primary" "$secondary" "$name" "$primary" "$mark"
+      done
+    } | MOCHA_SWATCHES=true rofi -dmenu -i -no-custom -markup-rows -format i -p "󰏘  Mocha" \
+        -mesg "Accent and companion color" || true
+  )
+  [[ "$pick" =~ ^[0-9]+$ ]] || exit 0
+  if [[ "$pick" == 0 ]]; then
+    auto_from_wallpaper
+  else
+    read -r name hex alt <<< "${colors[pick-1]}"
+    apply_accent "$name" "$hex" "$alt" 0
+  fi
+  exit 0
+fi
+
 choice=$(printf '%s\n' \
   "󰸉  Auto-Match Current Wallpaper" \
   "Mauve     #cba6f7  -> #89b4fa" \

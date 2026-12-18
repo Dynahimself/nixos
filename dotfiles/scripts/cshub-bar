@@ -111,5 +111,5 @@ lines.append("")
 lines.append(f"{sync_s}")
 lines.append("<span color='#6c7086'>Left: Menu · Middle: Terminal Dash · Right: Web UI</span>")
 
-print(json.dumps({"text": text, "tooltip": "\n".join(lines), "class": cls}, ensure_ascii=False))
+print(json.dumps({"text": esc(text), "tooltip": "\n".join(lines), "class": cls}, ensure_ascii=False))
 PY

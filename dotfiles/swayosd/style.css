@@ -1,46 +1,37 @@
 @define-color accent #cba6f7;
+@define-color accent_alt #89b4fa;
 @import "/home/dyna/.cache/mocha-theme/accent.css";
 
 window#osd {
-  padding: 12px 22px;
-  border-radius: 15px;
-  border: 1.5px solid @accent;
-  background: rgba(24, 24, 37, 0.82);
-}
-
-#container {
-  margin: 4px;
-}
-
-image,
-label {
   color: #cdd6f4;
-  font-family: "JetBrainsMono Nerd Font", sans-serif;
-  font-weight: 600;
+  background: rgba(24, 24, 37, 0.96);
+  border: 1px solid #45475a;
+  border-radius: 15px;
+  box-shadow: none;
 }
-
-progressbar:disabled,
-image:disabled {
-  opacity: 0.45;
+window#osd #container { margin: 17px 22px; }
+window#osd image { color: @accent; }
+window#osd label {
+  font: 600 15px "JetBrainsMono Nerd Font";
+  color: #cdd6f4;
 }
-
-progressbar {
+window#osd progressbar, window#osd segmentedprogress {
   min-height: 7px;
-  border-radius: 99px;
+  min-width: 3px;
   background: transparent;
   border: none;
 }
-
-trough {
-  min-height: inherit;
-  border-radius: inherit;
+window#osd trough, window#osd progress, window#osd segment {
+  min-height: 7px;
+  min-width: 3px;
+  border-radius: 6px;
   border: none;
-  background: #313244;
+  background: #45475a;
 }
-
-progress {
-  min-height: inherit;
-  border-radius: inherit;
-  border: none;
-  background: @accent;
-}
+window#osd progressbar { min-width: 158px; }
+window#osd progress { background: linear-gradient(to right, @accent_alt, @accent); }
+window#osd segment { margin-left: 5px; }
+window#osd segment:first-child { margin-left: 0; }
+window#osd segment.active { background: @accent; }
+window#osd image:disabled { color: #f38ba8; opacity: 1; }
+window#osd progressbar:disabled { opacity: 0.55; }

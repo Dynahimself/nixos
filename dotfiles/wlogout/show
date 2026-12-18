@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# wlogout takes logical margins, so center the five actions on the focused output.
+read -r index width height < <(
+  hyprctl -j monitors | jq -r '
+    to_entries[] | select(.value.focused) |
+    .key as $index | .value |
+    (if .transform % 2 == 1 then [.height, .width] else [.width, .height] end)
+    as $size | [$index, ($size[0] / .scale | floor), ($size[1] / .scale | floor)] | @tsv'
+)
+x=$((width > 1000 ? (width - 940) / 2 : 12))
+y=$((height > 300 ? (height - 180) / 2 : 12))
+exec wlogout -b 5 -p layer-shell -n -P "$index" -L "$x" -R "$x" -T "$y" -B "$y" -c 12
