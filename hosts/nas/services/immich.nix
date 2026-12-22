@@ -21,12 +21,12 @@
         IMMICH_MACHINE_LEARNING_ENABLED = "false";
       };
       extraOptions = [ "--network=immich" ];
-      autoStart = false;
+      autoStart = true;
     };
     immich-redis = {
       image = "docker.io/library/redis:6.2-alpine";
       extraOptions = [ "--network=immich" ];
-      autoStart = false;
+      autoStart = true;
     };
     immich-db = {
       image = "ghcr.io/immich-app/postgres:16-vectorchord0.4.3-pgvectors0.2.0";
@@ -39,7 +39,7 @@
         "/srv/immich/db:/var/lib/postgresql/data"
       ];
       extraOptions = [ "--network=immich" ];
-      autoStart = false;
+      autoStart = true;
     };
   };
   # ordering for the immich trio (docker run has no --depends-on; that's compose-only)
@@ -50,7 +50,7 @@
     before = [ "docker-immich-db.service" "docker-immich-redis.service" ];
     serviceConfig = {
       Type = "oneshot";
-      ExecStart = "${pkgs.docker}/bin/docker network create immich || true";
+      ExecStart = "${pkgs.bash}/bin/bash -c '${pkgs.docker}/bin/docker network create immich || true'";
       RemainAfterExit = true;
     };
   };

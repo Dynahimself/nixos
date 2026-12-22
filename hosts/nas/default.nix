@@ -24,6 +24,21 @@
   services.tailscale.enable = true;
   services.smartd.enable = true;
   virtualisation.docker.enable = true;
+  virtualisation.docker.autoPrune.enable = true;
+
+  # ---- memory & agent ops ----
+  zramSwap = {
+    enable = true;
+    memoryPercent = 50;
+  };
+  security.sudo.wheelNeedsPassword = false;
+
+  # Merged with system/server (git, vim, htop, curl, wget, tmux)
+  environment.systemPackages = with pkgs; [
+    btop smartmontools lm_sensors ethtool
+    python3 nodejs jq ripgrep fd rsync sqlite file p7zip
+    ncdu dust pv dnsutils socat tree zstd shellcheck
+  ];
 
   networking.firewall.enable = false; # LAN + tailscale only; panel on 8300
 }
