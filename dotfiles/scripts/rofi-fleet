@@ -41,6 +41,7 @@ fi
 
 menu_items+=(
   "󰖟  Open Fleet Startpage (Pi :8210)"
+  "󰌾  Open Vaultwarden (Pi :8443)"
   "󰑴  Open CS Student Hub (Pi :8200)"
   "󰚩  Open WebUI LLM (Pi :3000)"
   "󰍛  Open Chub AI Gems (Pi :5123)"
@@ -98,6 +99,7 @@ case "$choice" in
       notify-send "Fleet" "Desktop is already offline"
     fi ;;
   *"Fleet Startpage"*)    nohup setsid zen "http://${PI_IP}:8210" >/dev/null 2>&1 </dev/null & ;;
+  *"Vaultwarden"*) zen https://raspberrypi.tail02e1af.ts.net:8443 ;;
   *"CS Student Hub"*)     nohup setsid zen "http://${PI_IP}:8200" >/dev/null 2>&1 </dev/null & ;;
   *"Open WebUI"*)         nohup setsid zen "http://${PI_IP}:3000" >/dev/null 2>&1 </dev/null & ;;
   *"Chub AI Gems"*)       nohup setsid zen "http://${PI_IP}:5123" >/dev/null 2>&1 </dev/null & ;;

@@ -107,11 +107,10 @@ case "$choice" in
       notify-send -u critical "Color Picker" "hyprpicker needs NixOS rebuild"
     fi ;;
   *"OCR Region"*)
-    if command -v tesseract >/dev/null && command -v grim >/dev/null && command -v slurp >/dev/null; then
-      geom=$(slurp 2>/dev/null) || exit 0; [ -z "$geom" ] && exit 0; txt=$(grim -g "$geom" - | tesseract - - -l eng+fra 2>/dev/null || true)
-      [ -n "$txt" ] && printf '%s' "$txt" | wl-copy && notify-send "OCR Copied" "$(printf '%s' "$txt" | head -c 100)"
+    if command -v ocr-region >/dev/null; then
+      ocr-region
     else
-      notify-send -u critical "OCR" "tesseract/grim/slurp missing"
+      notify-send -u critical "OCR" "ocr-region missing"
     fi ;;
   *"Screen Recording"*)
     if pgrep -x wf-recorder >/dev/null; then

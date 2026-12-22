@@ -1,0 +1,203 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+export PYTHONPATH=""
+
+open_url() {
+  local url="$1"
+  [ -z "$url" ] && exit 0
+  nohup setsid helium "$url" >/dev/null 2>&1 </dev/null &
+}
+
+run_py_list() {
+  local kind="$1"
+  python3 - "$kind" <<'PY'
+import json, os, shutil, signal, sqlite3, sys, tempfile, urllib.parse
+signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+
+kind = sys.argv[1]
+prof = os.path.expanduser("~/.config/net.imput.helium/Default")
+
+def domain_of(url):
+    try:
+        return urllib.parse.urlparse(url).netloc or url.split("/")[0]
+    except Exception:
+        return ""
+
+rows = []
+
+if kind == "bookmarks":
+    bm_path = os.path.join(prof, "Bookmarks")
+    if os.path.exists(bm_path):
+        data = json.load(open(bm_path, encoding="utf-8", errors="replace"))
+        def walk(node, prefix=""):
+            if node.get("type") == "url":
+                url = node.get("url") or ""
+                if url.startswith(("http://", "https://")):
+                    title = (node.get("name") or url).replace("\n", " ").strip()[:72]
+                    tag = f"[{prefix}] " if prefix else ""
+                    rows.append((f" {tag}{title}  [{domain_of(url)}]", url))
+            elif node.get("type") == "folder":
+                name = (node.get("name") or "").strip()
+                sub = f"{prefix}/{name}" if prefix and name else (name or prefix)
+                for ch in node.get("children") or []:
+                    walk(ch, sub)
+        for root_key in ("bookmark_bar", "other", "synced"):
+            root = (data.get("roots") or {}).get(root_key)
+            if root:
+                walk(root, "")
+
+elif kind == "history":
+    hist = os.path.join(prof, "History")
+    if os.path.exists(hist):
+        fd, tmp = tempfile.mkstemp(suffix=".sqlite")
+        os.close(fd)
+        try:
+            shutil.copy2(hist, tmp)
+            con = sqlite3.connect(tmp)
+            seen = set()
+            for title, url in con.execute(
+                "SELECT title, url FROM urls ORDER BY last_visit_time DESC LIMIT 400"
+            ):
+                if not url or url in seen or not url.startswith(("http://", "https://")):
+                    continue
+                seen.add(url)
+                t = (title or url).replace("\n", " ").strip()[:80]
+                rows.append((f"󰋚 {t}  [{domain_of(url)}]", url))
+            con.close()
+        finally:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+
+for disp, url in rows:
+    print(f"{disp}\t{url}")
+PY
+}
+
+pick_from_list() {
+  local kind="$1"
+  local prompt="$2"
+  local data
+  data=$(run_py_list "$kind")
+  if [ -z "$data" ]; then
+    notify-send "Helium Browser" "No ${kind} entries found"
+    exit 0
+  fi
+  local idx
+  idx=$(printf '%s\n' "$data" | cut -f1 | rofi -dmenu -i -format i -p "$prompt" || true)
+  [ -z "$idx" ] && exit 0
+  local url
+  url=$(printf '%s\n' "$data" | sed -n "$((idx + 1))p" | cut -f2-)
+  open_url "$url"
+}
+
+bang_search() {
+  local bangs=(
+    "@nix   NixOS Packages|https://search.nixos.org/packages?channel=unstable&query="
+    "@no    NixOS Options|https://search.nixos.org/options?channel=unstable&query="
+    "@hm    Home Manager Options|https://home-manager-options.extranix.com/?query="
+    "@nv    Nixvim Options|https://nix-community.github.io/nixvim/?search="
+    "@gh    GitHub Search|https://github.com/search?q="
+    "@mdn   MDN Web Docs|https://developer.mozilla.org/en-US/search?q="
+    "@cs    .NET / C# Docs|https://learn.microsoft.com/en-us/search/?terms="
+    "@aw    Arch Wiki|https://wiki.archlinux.org/index.php?search="
+    "@yt    YouTube|https://www.youtube.com/results?search_query="
+    "@rd    Reddit|https://www.reddit.com/search/?q="
+    "@ddg   DuckDuckGo|https://duckduckgo.com/?q="
+  )
+  local idx
+  idx=$(printf '%s\n' "${bangs[@]}" | cut -d'|' -f1 | rofi -dmenu -i -format i -p " Bang Search" || true)
+  [ -z "$idx" ] && exit 0
+  local tpl label q enc
+  tpl="${bangs[$idx]#*|}"
+  label="${bangs[$idx]%%|*}"
+  q=$(rofi -dmenu -p "$label" || true)
+  [ -z "${q// /}" ] && exit 0
+  enc=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote_plus(sys.argv[1]))' "$q")
+  open_url "${tpl}${enc}"
+}
+
+open_clipboard() {
+  local clip enc
+  clip=$(wl-paste -n 2>/dev/null || true)
+  clip="${clip#"${clip%%[![:space:]]*}"}"
+  clip="${clip%"${clip##*[![:space:]]}"}"
+  if [ -z "$clip" ]; then
+    notify-send "Helium Browser" "Clipboard is empty"
+    exit 0
+  fi
+  if [[ "$clip" =~ ^https?:// ]]; then
+    open_url "$clip"
+  else
+    enc=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote_plus(sys.argv[1]))' "$clip")
+    open_url "https://duckduckgo.com/?q=${enc}"
+  fi
+}
+
+restart_helium() {
+  local pids
+  pids=$(pgrep -xo helium || true)
+  if [ -n "$pids" ]; then
+    notify-send "Helium Browser" "Gracefully restarting Helium…"
+    kill -TERM $pids 2>/dev/null || true
+    for _ in $(seq 1 50); do
+      if ! kill -0 $pids 2>/dev/null; then
+        break
+      fi
+      sleep 0.1
+    done
+  fi
+  nohup setsid helium >/dev/null 2>&1 </dev/null &
+  notify-send "Helium Browser" "Helium restarted"
+}
+
+case "${1:-}" in
+  --bookmarks) pick_from_list bookmarks " Bookmarks"; exit 0 ;;
+  --history)   pick_from_list history "󰋚 History"; exit 0 ;;
+  --bang)      bang_search; exit 0 ;;
+  --clip)      open_clipboard; exit 0 ;;
+  --restart)   restart_helium; exit 0 ;;
+esac
+
+choice=$(printf '%s\n' \
+  "  Fuzzy Bookmarks" \
+  "󰋚  Fuzzy History" \
+  "  Quick Bang Search (@nix / @no / @hm / @nv / @gh / @mdn / @cs)" \
+  "  Open Clipboard URL / Search" \
+  "󰌾  Vaultwarden (Pi :8443 HTTPS)" \
+  "󰒋  Fleet Startpage (Pi :8210)" \
+  "󰑴  CS Student Hub (Pi :8200)" \
+  "󰚩  Open WebUI (Pi :3000)" \
+  "󰭹  Chub AI Gems (Pi :5123)" \
+  "󰍛  Pi Glances (Pi :61208)" \
+  "󰒍  NAS Launcher (NAS :8300)" \
+  "󰿎  Jellyfin (NAS :8096)" \
+  "󰗃  SillyTavern (Local :8000)" \
+  "󰸉  ComfyUI (Local :8188)" \
+  "󰖟  New Helium Window" \
+  "󰗹  New Incognito Window" \
+  "󰜉  Graceful Restart Helium" | rofi -dmenu -i -p "󰖟 Helium Command Center" || true)
+
+[ -z "$choice" ] && exit 0
+
+case "$choice" in
+  *"Bookmarks"*)       pick_from_list bookmarks " Bookmarks" ;;
+  *"History"*)         pick_from_list history "󰋚 History" ;;
+  *"Bang Search"*)     bang_search ;;
+  *"Clipboard"*)       open_clipboard ;;
+  *"Vaultwarden"*)     open_url "https://raspberrypi.tail02e1af.ts.net:8443" ;;
+  *"Fleet Startpage"*) open_url "http://100.68.54.112:8210" ;;
+  *"CS Student Hub"*)  open_url "http://100.68.54.112:8200" ;;
+  *"Open WebUI"*)      open_url "http://100.68.54.112:3000" ;;
+  *"Chub AI"*)         open_url "http://100.68.54.112:5123" ;;
+  *"Glances"*)         open_url "http://100.68.54.112:61208" ;;
+  *"NAS Launcher"*)    open_url "http://100.97.162.110:8300" ;;
+  *"Jellyfin"*)        open_url "http://100.97.162.110:8096" ;;
+  *"SillyTavern"*)     open_url "http://127.0.0.1:8000" ;;
+  *"ComfyUI"*)         open_url "http://127.0.0.1:8188" ;;
+  *"New Helium Window"*) nohup setsid helium --new-window >/dev/null 2>&1 </dev/null & ;;
+  *"Incognito"*)       nohup setsid helium --incognito >/dev/null 2>&1 </dev/null & ;;
+  *"Restart Helium"*)  restart_helium ;;
+esac

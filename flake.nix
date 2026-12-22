@@ -16,6 +16,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    helium-browser = {
+      url = "github:0xc000022070/helium-browser-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
+
     catppuccin.url = "github:catppuccin/nix";
     nixos-wsl.url = "github:nix-community/NixOS-WSL/main";
     spicetify-nix.url = "github:Gerg-L/spicetify-nix";
@@ -44,6 +50,7 @@
 
       commonModules = [
         ./system
+        inputs.helium-browser.nixosModules.default
         catppuccin.nixosModules.catppuccin
         home-manager.nixosModules.home-manager
         {
@@ -61,6 +68,7 @@
                 nixvim.homeModules.nixvim
                 catppuccin.homeModules.catppuccin
                 spicetify-nix.homeManagerModules.default
+                inputs.helium-browser.homeModules.default
               ];
             };
           };

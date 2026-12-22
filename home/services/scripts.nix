@@ -21,6 +21,7 @@ in
     "rofi-workbench"
     "rofi-cshub"
     "rofi-zen"
+    "rofi-helium"
     "theme-accent"
     "study-mode"
     "game-mode"

@@ -76,6 +76,29 @@
         "type": "github"
       }
     },
+    "helium-browser": {
+      "inputs": {
+        "home-manager": [
+          "home-manager"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797619829,
+        "narHash": "sha256-bYi6uyBOdb4W0qbnA+CnRwiCF4gU4IeebhER5N8XeQI=",
+        "owner": "0xc000022070",
+        "repo": "helium-browser-flake",
+        "rev": "fb3b4ef6907ea6a200fb50096c4ce2a7ebfad0f3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "0xc000022070",
+        "repo": "helium-browser-flake",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -251,6 +274,7 @@
     "root": {
       "inputs": {
         "catppuccin": "catppuccin",
+        "helium-browser": "helium-browser",
         "home-manager": "home-manager",
         "neovim-nightly-overlay": "neovim-nightly-overlay",
         "nixos-wsl": "nixos-wsl",

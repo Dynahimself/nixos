@@ -1,0 +1,251 @@
+#!/usr/bin/env bash
+# Region OCR -> Clipboard using local GLM-OCR (llama.cpp Vulkan/CUDA) with idle auto-unload
+# Falls back to tesseract (eng+fra) if GLM-OCR or llama-server is unavailable.
+# Usage:
+#   ocr-region              # interactive slurp + grim -> clipboard + notification
+#   ocr-region --file IMG   # OCR an existing image file and print text to stdout
+#   ocr-region --stop       # stop background GLM-OCR server immediately
+
+set -euo pipefail
+
+LLAMA_SERVER="${OCR_LLAMA_SERVER:-$HOME/vlm/src/llama.cpp/build/bin/llama-server}"
+MODEL="${OCR_MODEL:-$HOME/vlm/models/GLM-OCR-Q8_0.gguf}"
+MMPROJ="${OCR_MMPROJ:-$HOME/vlm/models/mmproj-GLM-OCR-Q8_0.gguf}"
+PORT="${OCR_PORT:-18945}"
+IDLE_SECONDS="${OCR_IDLE_SECONDS:-180}"
+DEVICE="${OCR_DEVICE:-Vulkan0}"
+STATE_DIR="${XDG_RUNTIME_DIR:-/tmp}/glm-ocr"
+PID_FILE="$STATE_DIR/server.pid"
+WATCHDOG_PID_FILE="$STATE_DIR/watchdog.pid"
+LAST_USED_FILE="$STATE_DIR/last_used"
+LOCK_FILE="$STATE_DIR/server.lock"
+LOG_FILE="$STATE_DIR/server.log"
+
+mkdir -p "$STATE_DIR"
+
+stop_server() {
+  if [ -f "$PID_FILE" ]; then
+    local pid
+    pid=$(cat "$PID_FILE" 2>/dev/null || true)
+    if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+      kill "$pid" 2>/dev/null || true
+    fi
+    rm -f "$PID_FILE"
+  fi
+  if [ -f "$WATCHDOG_PID_FILE" ]; then
+    local wpid
+    wpid=$(cat "$WATCHDOG_PID_FILE" 2>/dev/null || true)
+    if [ -n "$wpid" ] && kill -0 "$wpid" 2>/dev/null; then
+      kill "$wpid" 2>/dev/null || true
+    fi
+    rm -f "$WATCHDOG_PID_FILE"
+  fi
+}
+
+if [ "${1:-}" = "--stop" ]; then
+  stop_server
+  exit 0
+fi
+
+# Resolve llama-server fallback on PATH if custom build path doesn't exist
+if [ ! -x "$LLAMA_SERVER" ] && command -v llama-server >/dev/null 2>&1; then
+  LLAMA_SERVER="$(command -v llama-server)"
+fi
+
+server_healthy() {
+  curl -fsS --max-time 1 "http://127.0.0.1:${PORT}/health" 2>/dev/null | grep -q '"ok"'
+}
+
+touch_activity() {
+  date +%s > "$LAST_USED_FILE"
+}
+
+start_watchdog() {
+  if [ -f "$WATCHDOG_PID_FILE" ]; then
+    local wpid
+    wpid=$(cat "$WATCHDOG_PID_FILE" 2>/dev/null || true)
+    if [ -n "$wpid" ] && kill -0 "$wpid" 2>/dev/null; then
+      return 0
+    fi
+  fi
+  setsid bash -c '
+    pid_file="$1"; wpid_file="$2"; last_file="$3"; idle_sec="$4"
+    while true; do
+      sleep 15
+      [ -f "$pid_file" ] || exit 0
+      pid=$(cat "$pid_file" 2>/dev/null || true)
+      if [ -z "$pid" ] || ! kill -0 "$pid" 2>/dev/null; then
+        rm -f "$pid_file" "$wpid_file"
+        exit 0
+      fi
+      last=$(cat "$last_file" 2>/dev/null || echo 0)
+      now=$(date +%s)
+      if [ $((now - last)) -ge "$idle_sec" ]; then
+        kill "$pid" 2>/dev/null || true
+        rm -f "$pid_file" "$wpid_file"
+        exit 0
+      fi
+    done
+  ' _ "$PID_FILE" "$WATCHDOG_PID_FILE" "$LAST_USED_FILE" "$IDLE_SECONDS" 9>&- </dev/null >/dev/null 2>&1 &
+  echo $! > "$WATCHDOG_PID_FILE"
+}
+
+ensure_server() {
+  touch_activity
+  if server_healthy; then
+    start_watchdog
+    return 0
+  fi
+
+  exec 9>"$LOCK_FILE"
+  flock -w 30 9 || { exec 9>&-; return 1; }
+
+  if server_healthy; then
+    exec 9>&-
+    start_watchdog
+    return 0
+  fi
+
+  if [ -f "$PID_FILE" ]; then
+    local old_pid
+    old_pid=$(cat "$PID_FILE" 2>/dev/null || true)
+    [ -n "$old_pid" ] && kill "$old_pid" 2>/dev/null || true
+    rm -f "$PID_FILE"
+  fi
+
+  local dev_args=()
+  if [ -n "$DEVICE" ]; then
+    dev_args=(-dev "$DEVICE")
+  fi
+
+  setsid "$LLAMA_SERVER" \
+    -m "$MODEL" \
+    --mmproj "$MMPROJ" \
+    "${dev_args[@]}" \
+    -ngl 99 \
+    -np 1 \
+    -c 8192 \
+    --flash-attn off \
+    --host 127.0.0.1 \
+    --port "$PORT" \
+    9>&- </dev/null >"$LOG_FILE" 2>&1 &
+  local srv_pid=$!
+  echo "$srv_pid" > "$PID_FILE"
+
+  local i
+  for i in $(seq 1 150); do
+    if server_healthy; then
+      touch_activity
+      exec 9>&-
+      start_watchdog
+      return 0
+    fi
+    if ! kill -0 "$srv_pid" 2>/dev/null; then
+      rm -f "$PID_FILE"
+      exec 9>&-
+      return 1
+    fi
+    sleep 0.1
+  done
+
+  exec 9>&-
+  return 1
+}
+
+run_glm_ocr() {
+  local img_path="$1"
+  ensure_server || return 1
+  touch_activity
+
+  python3 - "$img_path" "$PORT" <<'PY'
+import base64, json, sys, urllib.request
+
+img_path, port = sys.argv[1], sys.argv[2]
+with open(img_path, "rb") as f:
+    b64 = base64.b64encode(f.read()).decode("ascii")
+
+payload = {
+    "model": "glm-ocr",
+    "temperature": 0.0,
+    "frequency_penalty": 0.15,
+    "repeat_penalty": 1.05,
+    "repeat_last_n": 128,
+    "max_tokens": 4096,
+    "messages": [
+        {
+            "role": "user",
+            "content": [
+                {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{b64}"}},
+                {"type": "text", "text": "Text Recognition:"},
+            ],
+        }
+    ],
+}
+
+req = urllib.request.Request(
+    f"http://127.0.0.1:{port}/v1/chat/completions",
+    data=json.dumps(payload).encode("utf-8"),
+    headers={"Content-Type": "application/json"},
+    method="POST",
+)
+with urllib.request.urlopen(req, timeout=60) as resp:
+    data = json.loads(resp.read().decode("utf-8"))
+
+text = data["choices"][0]["message"]["content"].strip()
+# Strip a single outer markdown code fence (e.g. ```text ... ```) if GLM-OCR wraps the whole output
+if text.startswith("```") and text.endswith("```"):
+    lines = text.splitlines()
+    if len(lines) >= 2 and lines[-1].strip() == "```" and text.count("```") == 2:
+        text = "\n".join(lines[1:-1]).strip()
+sys.stdout.write(text)
+PY
+  touch_activity
+}
+
+run_ocr() {
+  local img_path="$1"
+  if [ -x "$LLAMA_SERVER" ] && [ -f "$MODEL" ] && [ -f "$MMPROJ" ]; then
+    if run_glm_ocr "$img_path"; then
+      return 0
+    fi
+  fi
+  if command -v tesseract >/dev/null 2>&1; then
+    tesseract "$img_path" stdout -l eng+fra 2>/dev/null | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' || true
+    return 0
+  fi
+  return 1
+}
+
+if [ "${1:-}" = "--file" ]; then
+  [ -n "${2:-}" ] && [ -f "$2" ] || { echo "Usage: ocr-region --file <image>" >&2; exit 1; }
+  run_ocr "$2"
+  printf '\n'
+  exit 0
+fi
+
+if ! command -v grim >/dev/null 2>&1 || ! command -v slurp >/dev/null 2>&1; then
+  notify-send -u critical "OCR" "grim/slurp missing"
+  exit 1
+fi
+
+geom=$(slurp 2>/dev/null) || exit 0
+[ -z "$geom" ] && exit 0
+
+tmp_img=$(mktemp /tmp/ocr-region-XXXXXX.png)
+trap 'rm -f "$tmp_img"' EXIT
+
+grim -g "$geom" "$tmp_img" || exit 1
+
+engine="GLM-OCR"
+if [ ! -x "$LLAMA_SERVER" ] || [ ! -f "$MODEL" ] || [ ! -f "$MMPROJ" ]; then
+  engine="Tesseract"
+fi
+
+txt=$(run_ocr "$tmp_img" || true)
+if [ -n "$txt" ]; then
+  printf '%s' "$txt" | wl-copy
+  preview=$(printf '%s' "$txt" | tr '\n' ' ' | head -c 100)
+  notify-send "OCR Copied ($engine)" "$preview"
+else
+  notify-send "OCR ($engine)" "No text detected"
+fi

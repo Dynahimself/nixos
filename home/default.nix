@@ -8,6 +8,7 @@
     ./programs/ghostty.nix
     ./programs/kitty.nix
     ./programs/zen.nix
+    ./programs/helium.nix
     ./programs/spicetify.nix
     ./programs/zathura.nix
     ./programs/zsh
