@@ -17,6 +17,66 @@
   DefaultSearchProviderSearchURL = "https://duckduckgo.com/?q={searchTerms}";
   DefaultSearchProviderSuggestURL = "https://duckduckgo.com/ac/?q={searchTerms}&type=list";
 
+  ExtensionSettings = {
+    "*" = {
+      installation_mode = "allowed";
+    };
+    "nngceckbapebfimnlniiiahkandclblb" = {
+      installation_mode = "normal_installed";
+      update_url = "https://clients2.google.com/service/update2/crx";
+    };
+    "bkkmolkhemgaeaeggcmfbghljjjoofoh" = {
+      installation_mode = "normal_installed";
+      update_url = "https://clients2.google.com/service/update2/crx";
+    };
+    "mnjggcdmjocbbbhaepdhchncahnbgone" = {
+      installation_mode = "normal_installed";
+      update_url = "https://clients2.google.com/service/update2/crx";
+    };
+    "eimadpbcbfnmbkopoojfekhnkhdbieeh" = {
+      installation_mode = "normal_installed";
+      update_url = "https://clients2.google.com/service/update2/crx";
+    };
+    "hfjbmagddngcpeloejdejnfgbamkjaeg" = {
+      installation_mode = "normal_installed";
+      update_url = "https://clients2.google.com/service/update2/crx";
+    };
+    "clngdbkpkpeebahjckkjfobafhncgmne" = {
+      installation_mode = "normal_installed";
+      update_url = "https://clients2.google.com/service/update2/crx";
+    };
+    "jinjaccalgkegednnccohejagnlnfdag" = {
+      installation_mode = "normal_installed";
+      update_url = "https://clients2.google.com/service/update2/crx";
+    };
+    "oldceeleldhonbafppcapldpdifcinji" = {
+      installation_mode = "normal_installed";
+      update_url = "https://clients2.google.com/service/update2/crx";
+    };
+    "lnjaiaapbakfhlbjenjkhffcdpoompki" = {
+      installation_mode = "normal_installed";
+      update_url = "https://clients2.google.com/service/update2/crx";
+    };
+    "eninkmbmgkpkcelmohdlgldafpkfpnaf" = {
+      installation_mode = "normal_installed";
+      update_url = "https://clients2.google.com/service/update2/crx";
+    };
+    "nglaklhklhcoonedhgnpgddginnjdadi" = {
+      installation_mode = "normal_installed";
+      update_url = "https://clients2.google.com/service/update2/crx";
+    };
+  };
+
+  "3rdparty" = {
+    extensions = {
+      "nngceckbapebfimnlniiiahkandclblb" = {
+        environment = {
+          base = "https://raspberrypi.tail02e1af.ts.net:8443";
+        };
+      };
+    };
+  };
+
   SiteSearchSettings = [
     {
       name = "NixOS Packages";

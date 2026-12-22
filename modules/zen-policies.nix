@@ -33,6 +33,22 @@
     MoreFromMozilla = false;
   };
 
+  Certificates = {
+    Install = [
+      "${./pi-caddy-ca.crt}"
+    ];
+  };
+
+  "3rdparty" = {
+    Extensions = {
+      "{446900e4-71c2-419f-a6a7-df9c091e268b}" = {
+        environment = {
+          base = "https://raspberrypi.tail02e1af.ts.net:8443";
+        };
+      };
+    };
+  };
+
   ExtensionSettings = {
     "*" = {
       installation_mode = "allowed";
