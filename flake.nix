@@ -30,6 +30,11 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    nullblock = {
+      url = "github:Dynahimself/nullblock";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -51,6 +56,7 @@
       commonModules = [
         ./system
         inputs.helium-browser.nixosModules.default
+        inputs.nullblock.nixosModules.default
         catppuccin.nixosModules.catppuccin
         home-manager.nixosModules.home-manager
         {

@@ -271,6 +271,26 @@
         "type": "github"
       }
     },
+    "nullblock": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798325876,
+        "narHash": "sha256-jxFECJkUyZGxPTMg5lWB9cR36GaSfl6DvB8HoOr/d0o=",
+        "owner": "Dynahimself",
+        "repo": "nullblock",
+        "rev": "51ff0dc6988cb9d1a2fad85ca2f47d7a24a9d5e7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Dynahimself",
+        "repo": "nullblock",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "catppuccin": "catppuccin",
@@ -280,6 +300,7 @@
         "nixos-wsl": "nixos-wsl",
         "nixpkgs": "nixpkgs_4",
         "nixvim": "nixvim",
+        "nullblock": "nullblock",
         "spicetify-nix": "spicetify-nix",
         "zen-browser": "zen-browser"
       }

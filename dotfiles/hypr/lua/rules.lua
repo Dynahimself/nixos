@@ -170,6 +170,16 @@ function M.setup()
         match = { class = "^(org\\.pulseaudio\\.pavucontrol|pavucontrol)$" },
         size  = "900 620",
     })
+
+    -- NullBlock (Waydroid multi-window, portrait mobile aspect)
+    hl.window_rule({
+        name    = "nullblock-waydroid",
+        match   = { class = "^(waydroid\\.dev\\.dyna\\.nullblock)$" },
+        float   = true,
+        center  = true,
+        size    = "440 940",
+        opacity = "1.0 override 1.0 override",
+    })
 end
 
 return M
