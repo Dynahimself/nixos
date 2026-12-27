@@ -278,11 +278,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798335593,
-        "narHash": "sha256-ZIuR55jHmgWWBL1N44QEi7r5dGmBRMTh/Xa4YeeVCNM=",
+        "lastModified": 1798338706,
+        "narHash": "sha256-v03Hrb1NegMSJYiuh3xGHfy07lPKp5HmvHC3wlOQSx4=",
         "owner": "Dynahimself",
         "repo": "nullblock",
-        "rev": "f8ef357f6a30ffead598f6be3cd37c023e03fa01",
+        "rev": "b92be044c724f4db1951f56f936bef65f37f2747",
         "type": "github"
       },
       "original": {
