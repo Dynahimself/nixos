@@ -171,15 +171,21 @@ function M.setup()
         size  = "900 620",
     })
 
-    -- NullBlock (Waydroid multi-window, portrait mobile aspect)
-    hl.window_rule({
+    -- Waydroid on the desktop renders at the native resolution of DP-3.
+    local nullblock = {
         name    = "nullblock-waydroid",
         match   = { class = "^(waydroid\\.dev\\.dyna\\.nullblock)$" },
-        float   = true,
-        center  = true,
-        size    = "440 940",
         opacity = "1.0 override 1.0 override",
-    })
+    }
+    if desktop then
+        nullblock.monitor = "DP-3"
+        nullblock.fullscreen = true
+    else
+        nullblock.float = true
+        nullblock.center = true
+        nullblock.size = "440 940"
+    end
+    hl.window_rule(nullblock)
 end
 
 return M
