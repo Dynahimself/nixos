@@ -119,6 +119,26 @@
         "type": "github"
       }
     },
+    "kinling": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798754150,
+        "narHash": "sha256-LAiRKfpBF1XlnK3VTYVMnkfAzBJFL9OXPltwDddw1tU=",
+        "owner": "Dynahimself",
+        "repo": "kinling-android",
+        "rev": "37485199714fb716ea7fa0f784ae1b6fdc09d273",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Dynahimself",
+        "repo": "kinling-android",
+        "type": "github"
+      }
+    },
     "neovim-nightly-overlay": {
       "inputs": {
         "flake-parts": "flake-parts",
@@ -271,36 +291,16 @@
         "type": "github"
       }
     },
-    "nullblock": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1798406274,
-        "narHash": "sha256-iQo2X/FOfdNMWPLCgDBoi9l8Mfh5s+7WeZDoA3hE8qI=",
-        "owner": "Dynahimself",
-        "repo": "nullblock",
-        "rev": "523a0609a421b553a5f59a8777dd015655efbe21",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Dynahimself",
-        "repo": "nullblock",
-        "type": "github"
-      }
-    },
     "root": {
       "inputs": {
         "catppuccin": "catppuccin",
         "helium-browser": "helium-browser",
         "home-manager": "home-manager",
+        "kinling": "kinling",
         "neovim-nightly-overlay": "neovim-nightly-overlay",
         "nixos-wsl": "nixos-wsl",
         "nixpkgs": "nixpkgs_4",
         "nixvim": "nixvim",
-        "nullblock": "nullblock",
         "spicetify-nix": "spicetify-nix",
         "zen-browser": "zen-browser"
       }

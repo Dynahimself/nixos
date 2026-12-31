@@ -172,20 +172,20 @@ function M.setup()
     })
 
     -- Waydroid on the desktop renders at the native resolution of DP-3.
-    local nullblock = {
-        name    = "nullblock-waydroid",
-        match   = { class = "^(waydroid\\.dev\\.dyna\\.nullblock)$" },
+    local kinling = {
+        name    = "kinling-waydroid",
+        match   = { class = "^(waydroid\\.dev\\.dyna\\.kinling)$" },
         opacity = "1.0 override 1.0 override",
     }
     if desktop then
-        nullblock.monitor = "DP-3"
-        nullblock.fullscreen = true
+        kinling.monitor = "DP-3"
+        kinling.fullscreen = true
     else
-        nullblock.float = true
-        nullblock.center = true
-        nullblock.size = "440 940"
+        kinling.float = true
+        kinling.center = true
+        kinling.size = "440 940"
     end
-    hl.window_rule(nullblock)
+    hl.window_rule(kinling)
 end
 
 return M

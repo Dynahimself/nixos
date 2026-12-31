@@ -31,8 +31,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nullblock = {
-      url = "github:Dynahimself/nullblock";
+    kinling = {
+      url = "github:Dynahimself/kinling-android";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -56,7 +56,7 @@
       commonModules = [
         ./system
         inputs.helium-browser.nixosModules.default
-        inputs.nullblock.nixosModules.default
+        inputs.kinling.nixosModules.default
         catppuccin.nixosModules.catppuccin
         home-manager.nixosModules.home-manager
         {
