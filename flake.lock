@@ -126,11 +126,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798754150,
-        "narHash": "sha256-LAiRKfpBF1XlnK3VTYVMnkfAzBJFL9OXPltwDddw1tU=",
+        "lastModified": 1798756784,
+        "narHash": "sha256-/JE608VJKO2DY+y/NJToW5UoctqSXEWvre2SKY1u1do=",
         "owner": "Dynahimself",
         "repo": "kinling-android",
-        "rev": "37485199714fb716ea7fa0f784ae1b6fdc09d273",
+        "rev": "353112492dfb314deaab957b144690bcad7ded67",
         "type": "github"
       },
       "original": {
